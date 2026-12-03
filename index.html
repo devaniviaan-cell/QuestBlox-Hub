@@ -54,23 +54,60 @@ footer{margin-top:44px;text-align:center;color:var(--mut)}
 .link{background:none;border:0;color:var(--blue);font:700 18px var(--u);text-decoration:underline;text-underline-offset:4px;cursor:pointer;padding:8px}
 .chip:focus-visible,.link:focus-visible,.fav:focus-visible{outline:3px solid #fff;outline-offset:2px}
 @media(max-width:700px){.hero{grid-template-columns:1fr}.hero .cover{min-height:180px;font-size:90px}}
+.frow{display:flex;justify-content:center;align-items:center;gap:10px}
+.owner{font:700 13px var(--u);color:var(--mut);background:transparent;border:1px solid var(--line);border-radius:99px;padding:3px 11px;cursor:pointer}
+.owner:hover{border-color:var(--blue);color:#fff}
+#ownerTag{position:fixed;top:max(10px,env(safe-area-inset-top,0px));right:12px;z-index:25;font:400 16px var(--d);background:var(--blue);color:#02101c;padding:4px 12px;border-radius:99px;box-shadow:0 0 18px var(--blue)}
+.modal{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.82);display:flex;overflow:auto;padding:16px}
+.mbox2{margin:auto;width:min(640px,100%);background:#07101f;border:2px solid var(--blue);border-radius:16px;padding:22px;box-shadow:0 0 40px rgba(43,184,255,.25)}
+.mbox2 h2{margin:0 0 12px}
+.mbox2 p{margin:0 0 12px;color:#d6e4f7;font-size:19px}
+.mbox2 a{color:var(--blue)}
+.mbox2 .qt{font:400 20px var(--d);color:#fff;text-shadow:0 0 12px var(--blue)}
+.btn2{font:700 17px var(--u);color:#02101c;background:var(--blue);border:0;border-radius:8px;padding:8px 18px;cursor:pointer;margin-right:8px}
+.btn2.alt{background:transparent;color:#fff;border:2px solid var(--chalk)}
+.btn2:focus-visible,.owner:focus-visible{outline:3px solid #fff;outline-offset:2px}
 </style>
 </head>
 <body>
 <canvas id="sky" aria-hidden="true"></canvas>
+<span id="ownerTag" hidden>OWNER!</span>
 
 <main class="page">
   <img class="logo" id="logo" alt="QuestBlox" width="1200" height="601">
   <p class="tag">Free games. Pick one and play.</p>
   <input class="search" id="q" type="search" placeholder="Search games, creators, categories" aria-label="Search games">
   <nav class="chips" id="chips" aria-label="Categories"></nav>
-  <section id="featWrap"></section>
   <h2 id="gridTitle">All games</h2>
   <section class="grid" id="grid"></section>
   <footer>
-    <p>QuestBlox. Every game belongs to its creator.</p>
+    <div class="frow"><button class="link" id="aboutBtn" type="button">About QuestBlox</button><button class="owner" id="ownerBtn" type="button">Owner</button></div>
+    <p>Powered by QuestBlox. Every game belongs to its creator.</p>
   </footer>
 </main>
+
+<div class="modal" id="about" hidden><div class="mbox2" role="dialog" aria-label="About QuestBlox">
+  <h2>🎮 Welcome to QuestBlox!</h2>
+  <p>QuestBlox is a gaming hub where creativity meets gaming! Discover exciting games made by talented creators, explore new experiences, and become part of a growing gaming community.</p>
+  <p>Want your own game featured on QuestBlox? You can! Anyone can submit their game and get it featured on the hub with their own creator credits displayed below their game, giving them recognition for their work.</p>
+  <p>Whether you're an experienced developer or just starting out, QuestBlox gives everyone an opportunity to showcase their creativity and share their games with the world.</p>
+  <p>📩 Want your game featured? Contact us at <a href="mailto:devaniviaan@gmail.com">devaniviaan@gmail.com</a> with your game link, name, and creator details.</p>
+  <p class="qt">Your Game. Your Creation. Your Credits. Your Quest.</p>
+  <p>Powered by QuestBlox.</p>
+  <button class="btn2" type="button" data-close>Close</button>
+</div></div>
+<div class="modal" id="ownerBox" hidden><div class="mbox2" style="width:min(380px,100%)" role="dialog" aria-label="Owner panel">
+  <h2>Owner panel</h2>
+  <div id="ownerLogin">
+    <input class="search" id="ownerPw" type="password" placeholder="Password" autocomplete="off" style="margin:0 0 10px;width:100%">
+    <p id="ownerErr" hidden style="color:#ff7a8a">Wrong password.</p>
+    <button class="btn2" id="ownerGo" type="button">Unlock</button><button class="btn2 alt" type="button" data-close>Close</button>
+  </div>
+  <div id="ownerOk" hidden>
+    <p style="font:400 52px var(--d);text-align:center;color:#fff;text-shadow:0 0 20px var(--blue)">OWNER!</p>
+    <button class="btn2 alt" id="ownerOut" type="button">Log out</button><button class="btn2" type="button" data-close>Close</button>
+  </div>
+</div></div>
 
 <script>
 /* =====================================================================
@@ -84,13 +121,12 @@ footer{margin-top:44px;text-align:center;color:var(--mut)}
    - creator : shown bold at the bottom right of the card as "by ..."
    - cats    : categories, spelled exactly like the CATEGORIES list below
    - colors  : (optional) two colours for the cover, e.g. ["#1556ff","#2bb8ff"]
-   - featured: (optional) true = big card at the top (use on one game)
    Clicking Play opens the game link in a new tab.
    ===================================================================== */
 var GAMES = [
   { emoji:"⚔️", name:"Duelyard", desc:"Knock your rival off the arena in a 3D platform duel. Pick a weapon, play the CPU or a friend.",
     url:"https://25bwsmd020050-tech.github.io/DuelYard/", creator:"Shaurya Thakkar",
-    cats:["Fighting","2 Player","3D"], colors:["#3a2a5c","#d9703f"], featured:true },
+    cats:["Fighting","2 Player","3D"], colors:["#3a2a5c","#d9703f"] },
   { emoji:"⛏️", name:"BlockCraft", desc:"Mine, build and survive in an endless 3D block world. Craft tools, fight mobs, explore.",
     url:"https://devaniviaan-cell.github.io/BlockCraft/", creator:"Viaan Devani",
     cats:["Sandbox","3D","Adventure"], colors:["#2f7a2a","#7ec850"] }
@@ -139,9 +175,7 @@ var CATEGORIES = [
   }
   function render(){
     chips();
-    var list=GAMES.filter(matches),feat=null;
-    if(cat==='All'&&!query){feat=GAMES.filter(function(g){return g.featured})[0]||null}
-    $('#featWrap').innerHTML=feat?'<h2>Featured</h2><article class="hero" data-g="'+esc(feat.name)+'" tabindex="0"><div class="cover" style="background:'+bg(feat)+'"><span class="emo">'+esc(feat.emoji)+'</span></div><div class="info"><h3>'+esc(feat.name)+'</h3><p>'+esc(feat.desc)+'</p>'+tags(feat)+'<div class="foot" style="padding:0"><span class="play">Play now</span><span class="by">by '+esc(feat.creator)+'</span></div></div></article>':'';
+    var list=GAMES.filter(matches);
     $('#gridTitle').textContent=cat==='All'?(query?'Search results':'All games'):cat;
     if(!list.length){$('#grid').innerHTML='<div class="empty-msg" style="grid-column:1/-1">'+(cat==='Favorites'?'Tap the heart on a game to save it here.':cat==='Recent'?'Games you play will show up here.':'No games here yet. More are coming soon.')+'</div>';return}
     $('#grid').innerHTML=list.map(card).join('')+((cat==='All'&&!query)?'<div class="card soon"><div><div style="font-size:54px">🚀</div><p>More games are landing soon.</p></div></div>':'');
@@ -158,12 +192,31 @@ var CATEGORIES = [
     if(f){var i=favs.indexOf(n);if(i>=0)favs.splice(i,1);else favs.push(n);store.set('qb_favs',favs);render();return}
     open(n);
   }
-  ['#grid','#featWrap'].forEach(function(s){
+  ['#grid'].forEach(function(s){
     $(s).addEventListener('click',act);
     $(s).addEventListener('keydown',function(e){if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-g]')){e.preventDefault();open(e.target.getAttribute('data-g'))}});
   });
   $('#chips').addEventListener('click',function(e){var b=e.target.closest('.chip');if(b){cat=b.getAttribute('data-c');render()}});
   $('#q').addEventListener('input',function(){query=this.value.trim().toLowerCase();render()});
+
+  /* About + Owner */
+  var OWNER_PASSWORD="VAD@15061583";
+  function modal(id,on){$(id).hidden=!on;if(on&&id==='#ownerBox'&&!$('#ownerOk').hidden===false)setTimeout(function(){$('#ownerPw').focus()},30)}
+  function setOwner(on){
+    try{if(on)sessionStorage.setItem('qb_owner','1');else sessionStorage.removeItem('qb_owner')}catch(e){}
+    $('#ownerTag').hidden=!on;$('#ownerLogin').hidden=on;$('#ownerOk').hidden=!on;document.body.classList.toggle('is-owner',on);
+  }
+  $('#aboutBtn').addEventListener('click',function(){modal('#about',true)});
+  $('#ownerBtn').addEventListener('click',function(){$('#ownerErr').hidden=true;$('#ownerPw').value='';modal('#ownerBox',true)});
+  Array.prototype.forEach.call(document.querySelectorAll('.modal'),function(m){
+    m.addEventListener('click',function(e){if(e.target===m||e.target.hasAttribute('data-close'))m.hidden=true});
+  });
+  window.addEventListener('keydown',function(e){if(e.key==='Escape')Array.prototype.forEach.call(document.querySelectorAll('.modal'),function(m){m.hidden=true})});
+  function tryPw(){if($('#ownerPw').value===OWNER_PASSWORD){setOwner(true)}else{$('#ownerErr').hidden=false}}
+  $('#ownerGo').addEventListener('click',tryPw);
+  $('#ownerPw').addEventListener('keydown',function(e){if(e.key==='Enter')tryPw()});
+  $('#ownerOut').addEventListener('click',function(){setOwner(false)});
+  try{if(sessionStorage.getItem('qb_owner')==='1')setOwner(true)}catch(e){}
 
   render();
 
